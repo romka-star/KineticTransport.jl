@@ -42,7 +42,6 @@ abstract type Diffusion_Coefficient_Model_Mixture_Liquid <: Diffusion_Coefficien
 
 abstract type Diffusion_Coefficient_Model_Mixture_Vapor <: Diffusion_Coefficient_Model_Mixture end
 
-
 mutable struct Andrade <: Viscosity_Model_Pure_Liquid
     params::Array{Float64}
     Tmin::Float64
@@ -50,12 +49,6 @@ mutable struct Andrade <: Viscosity_Model_Pure_Liquid
 end
 
 mutable struct DIPPR <: Viscosity_Model_Pure_Liquid
-    params::Array{Float64}
-    Tmin::Float64
-    Tmax::Float64
-end
-
-mutable struct IKCAPE <: Viscosity_Model_Pure_Liquid
     params::Array{Float64}
     Tmin::Float64
     Tmax::Float64
@@ -101,4 +94,20 @@ mutable struct CEB_Diff <: Diffusion_Coefficient_Model_Pure_Vapor
     params::Array{Float64}
     Tmin::Float64
     Tmax::Float64
+end
+
+mutable struct Einstein_Stokes_Vap <: Diffusion_Coefficient_Model_Mixture_Vapor
+    r::Float64  # Радиус диффундирующей частицы [м]
+    Tmin::Float64
+    Tmax::Float64
+end
+
+mutable struct Einstein_Stokes_Liq <: Diffusion_Coefficient_Model_Mixture_Liquid
+    r::Float64  # Радиус диффундирующей частицы [м]
+    Tmin::Float64
+    Tmax::Float64
+end
+
+mutable struct Arrhenius <: Viscosity_Model_Mixture_Liquid
+    models::Vector{Viscosity_Model_Pure_Liquid}
 end
