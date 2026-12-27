@@ -5,8 +5,22 @@ db_path = joinpath(@__DIR__, "Data_Base.db")
 db = SQLite.DB(db_path)
 
 # Безопасно возвращает первый элемент itr или default, если itr пуст
+@doc raw"""
+    first_or(itr, default)
+
+Вернуть первый элемент итератора `itr` или значение `default`, если итератор пуст.
+"""
 first_or(itr, default) = (r=first(itr, 1); isempty(r) ? default : r[1])
 
+@doc raw"""
+    CEB_params(substance, db)
+
+Создать модель `CEB_Visc` для первого совпадения подстроки `substance`
+с названием вещества в базе SQLite `db`. Диаметр столкновения из таблицы
+`CEB` переводится из ангстремов в метры, а молярная масса из `Substances`
+переводится из г/моль в кг/моль. При отсутствии необходимых строк
+выбрасывается ошибка.
+"""
 function CEB_params(substance, db)
     # 1. Ищем ID вещества по подстроке имени
     row = first_or(DBInterface.execute(db, "SELECT ID FROM Substances WHERE Name LIKE ? LIMIT 1", ("%" * substance * "%",)), nothing)
@@ -38,6 +52,14 @@ function CEB_params(substance, db)
     return CEB_Visc([σ₀ * 1e-10, ε, μ, M / 1000], ε * 0.1, ε * 100)
 end
 
+@doc raw"""
+    Einstein_Stokes_params(substance, db)
+
+Вернуть диаметр столкновения молекулы в метрах из таблицы `CEB`.
+Вещество выбирается по первому совпадению подстроки `substance` с названием
+в `Substances` базы SQLite `db`. При отсутствии необходимых строк
+выбрасывается ошибка.
+"""
 function Einstein_Stokes_params(substance, db)
     # 1. Ищем ID вещества по подстроке имени
     row = first_or(DBInterface.execute(db, "SELECT ID FROM Substances WHERE Name LIKE ? LIMIT 1", ("%" * substance * "%",)), nothing)
@@ -60,6 +82,15 @@ function Einstein_Stokes_params(substance, db)
     return σ₀ * 1e-10
 end
 
+@doc raw"""
+    Andrade_params(substance, db)
+
+Подобрать модель `Andrade` по табличным значениям вязкости `VDI` в базе
+SQLite `db`. Поиск использует первое совпадение подстроки `substance`
+с названием вещества. Значения вязкости переводятся из мПа·с в Па·с,
+а температуры из °C в К. Для подгонки требуется не менее 3 непустых
+наблюдений.
+"""
 function Andrade_params(substance, db)
     # 1. Ищем ID вещества по подстроке имени
     row = first_or(DBInterface.execute(db, "SELECT ID FROM Substances WHERE Name LIKE ? LIMIT 1", ("%" * substance * "%",)), nothing)
@@ -100,6 +131,15 @@ function Andrade_params(substance, db)
     return Andrade_visc_fit(T_clean, μ_clean)
 end
 
+@doc raw"""
+    DIPPR_params(substance, db)
+
+Подобрать модель `DIPPR` по табличным значениям вязкости `VDI` в базе
+SQLite `db`. Поиск использует первое совпадение подстроки `substance`
+с названием вещества. Значения вязкости переводятся из мПа·с в Па·с,
+а температуры из °C в К. Для подгонки требуется не менее 5 непустых
+наблюдений.
+"""
 function DIPPR_params(substance, db)
     # 1. Ищем ID вещества по подстроке имени
     row = first_or(DBInterface.execute(db, "SELECT ID FROM Substances WHERE Name LIKE ? LIMIT 1", ("%" * substance * "%",)), nothing)
@@ -140,6 +180,14 @@ function DIPPR_params(substance, db)
     return DIPPR_visc_fit(T_clean, μ_clean)
 end
 
+@doc raw"""
+    PPDS_params(substance, db)
+
+Создать модель `PPDS_Liq_Visc` по коэффициентам `[A, B, C, D, E]`
+из таблицы `VDI` базы SQLite `db`. Используется первое совпадение
+подстроки `substance` с названием вещества. Границы 0 и 1000 К
+задаются при создании модели; индивидуальный диапазон из базы не читается.
+"""
 function PPDS_params(substance, db)
     # 1. Ищем ID вещества по подстроке имени
     row = first_or(DBInterface.execute(db, "SELECT ID FROM Substances WHERE Name LIKE ? LIMIT 1", ("%" * substance * "%",)), nothing)

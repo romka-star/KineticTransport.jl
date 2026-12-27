@@ -1,6 +1,21 @@
-# KineticTransport 461-ПиШ23
+# KineticTransport.jl
 
-[![Stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://romka-star.github.io/KineticTransport.jl/stable/)
-[![Dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://romka-star.github.io/KineticTransport.jl/dev/)
-[![Build Status](https://github.com/romka-star/KineticTransport.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/romka-star/KineticTransport.jl/actions/workflows/CI.yml?query=branch%3Amaster)
-[![Coverage](https://codecov.io/gh/romka-star/KineticTransport.jl/branch/master/graph/badge.svg)](https://codecov.io/gh/romka-star/KineticTransport.jl)
+KineticTransport.jl - пакет Julia для расчёта динамической вязкости, теплопроводности и коэффициентов диффузии в жидкой и газовой фазах.
+
+## Модели
+
+| Свойство | Жидкая фаза | Газовая фаза |
+| --- | --- | --- |
+| [Динамическая вязкость](docs/src/viscosity.md) | `Andrade`, `DIPPR`, `PPDS_Liq_Visc` для чистых жидкостей, `Arrhenius` для жидких смесей | `CEB_Visc`, `PPDS_Vap_Visc` для чистых газов |
+| [Теплопроводность](docs/src/conductivity.md) | `PPDS_Liq_Therm` для чистых жидкостей | `PPDS_Vap_Therm` для чистых газов, `CEB_Therm` для поступательного вклада |
+| [Диффузия](docs/src/diffusion.md) | `Einstein_Stokes_Liq` для сферической частицы в жидкости | `CEB_Diff` для самодиффузии чистого газа, `Einstein_Stokes_Vap` для сферической частицы в газе |
+
+Молекулярные параметры ряда веществ, коэффициенты корреляций и табличные значения вязкости хранятся во [базе SQLite](src/SQLite/Data_Base.db).
+
+В [документации](docs/src/index.md) приведены формулы, единицы измерения, примеры расчёта и источники.
+
+## TODO
+
+- Расширить набор моделей для смесей.
+- Рассмотреть модели свободного объёма и масштабирования по остаточной энтропии.
+- Добавить проверку входных параметров и сверку расчётов со справочными данными.
